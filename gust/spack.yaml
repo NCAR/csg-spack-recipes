@@ -42,7 +42,9 @@ spack:
       - x86_64_v3
       prefer:
       - +pic
-      - '%gcc@12.4.0'
+      - spec: cuda_arch=80
+        when: ^cuda
+      - '%c,cxx=gcc@12.4.0'
     aocc:
       require:
       - +license-agreed
@@ -65,6 +67,8 @@ spack:
     cmake:
       variants:
       - +ownlibs
+      require:
+      - '%gcc@7.5.0'
     cmor:
       variants:
       - +python
@@ -119,21 +123,26 @@ spack:
     darshan-util:
       variants:
       - +bzip2
+    diffutils:
+      require:
+      - '%gcc@7.5.0'
     doxygen:
       variants:
       - +graphviz
     eccodes:
       variants:
       - +fortran
-      - +netcdf
       - +png
       - +tools
       - jp2k=jasper
+      require:
+      - +netcdf
     esmf:
       variants:
       - ~mpi
       - ~xerces
       require:
+      - +external-lapack
       - one_of:
         - +pnetcdf +mpi
         - ~pnetcdf ~mpi
@@ -155,15 +164,17 @@ spack:
       - +libxml2
       - +libzma
       - +libzmq
-      - +openssl
       - +sdl2
     fftw:
       variants:
       - ~mpi
+    gawk:
+      require:
+      - '%gcc@7.5.0'
     gcc:
       variants:
       - +piclibs
-      - languages=c,c++,fortran,go
+      - languages=c,c++,fortran
       prefer:
       - spec: '%gcc@7.5.0'
         when: '@8:'
@@ -215,7 +226,10 @@ spack:
       require:
       - mesa
     gmake:
+      variants:
+      - ~guile
       require:
+      - '%gcc@7.5.0'
       # This may help ioapi build
       - '@:4.2'
     gmt:
@@ -229,6 +243,8 @@ spack:
       require:
       - +blas
       - +lapack
+      - spec: '^ffmpeg@7:'
+        when: +ffmpeg
     gnuplot:
       variants:
       - +X
@@ -240,8 +256,9 @@ spack:
       - +papi
       - +pmpi
     grads:
-      variants:
+      require:
       - +dap
+      - +hdf4
     h5z-ftp:
       require:
       - ^hdf5~mpi
@@ -250,9 +267,10 @@ spack:
       - +graphite2
     hdf:
       variants:
-      - +external-xdr
       - +fortran
       - +szip
+      require:
+      - +external-xdr
     hdf5:
       variants:
       - +cxx
@@ -261,10 +279,14 @@ spack:
       - +map
       - +szip
       - ~mpi
+      prefer:
+      - '@1.12'
     hwloc:
       variants:
       - +cuda
       - +nvml
+      require:
+      - '%gcc@12.4.0'
     imagemagick:
       variants:
       - +ghostscript
@@ -307,16 +329,23 @@ spack:
       - +cuda
       - +uring
       - fabrics=sockets,tcp,udp,cxi,rxm,rxd,mrail,shm,lnx
+    libgeotiff:
+      require:
+      # Doesn't build without proj as a dependency for me
+      - +proj
     libllvm:
       conflict:
       - llvm-amdgpu
+    libtool:
+      require:
+      - '%gcc@7.5.0'
     libunwind:
       variants:
       - +cxx_exceptions
       - +debug_frame
       - +xz
       - +zlib
-      - components=setjump,ptrace,coredump
+      - components=setjmp,ptrace,coredump
     linaro-forge:
       require:
       - +accept-eula
@@ -339,6 +368,9 @@ spack:
       - +makeplots
       - +plotdataplane
       - +series_analysis
+    mpfr:
+      require:
+      - '%gcc@7.5.0'
     mpi:
       prefer:
       - cray-mpich
@@ -386,8 +418,14 @@ spack:
       - +dap
       - +nczarr_zip
       - ~mpi
+    numactl:
+      require:
+      - '%gcc@12.4.0'
     nvhpc:
       require:
+      # If these aren't set, the external will be "discovered" incorrectly
+      - +blas
+      - +lapack
       - ~mpi
     octave:
       variants:
@@ -422,6 +460,7 @@ spack:
       - +lustre
       - +internal-pmix
       - +cuda
+      - +romio
       - romio-filesystem=nfs,gpfs,lustre,ufs
       - spec: ^libfabric fabrics=cxi,lnx,mrail,rxd,rxm,shm,sockets,tcp,udp
     openpbs:
@@ -469,6 +508,7 @@ spack:
       - +webkit
       require:
       - +gtk
+      - +ssl
       - '@5.14.2'
     singularityce:
       variants:
@@ -476,6 +516,9 @@ spack:
     superlu-dist:
       variants:
       - +openmp
+    texinfo:
+      require:
+      - '%gcc@7.5.0'
     vim:
       variants:
       - +cscope
@@ -497,6 +540,10 @@ spack:
     wxwidgets:
       variants:
       - +opengl
+    xnedit:
+      require:
+      # Wont build without this, actually!
+      - +motif
     zfp:
       variants:
       - +tight-error
@@ -573,48 +620,50 @@ spack:
         core_compilers:
         - gcc@12.4.0
         core_specs:
-        - libfabric
-        - go
-        - cce
+        - cmake
         - intel-oneapi-compilers
         - gcc
+        - cce
+        - intel-oneapi-mkl
         - nvhpc
         - heaptrack
-        - cuda
-        - cudnn
+        - libfabric
+        - cmor
         - nco
-        - rstudio
-        - idl
-        - matlab
-        - intel-oneapi-advisor
-        - intel-oneapi-vtune
-        - texlive
-        - gmt
         - cdo
         - nccmp
         - ncview
-        - cray-libsci
         - lcov
         - neovim
-        - libtorch
         - madis
         - eigen
         - grib-util
         - wgrib2
-        - grads
         - ecflow
-        - ncvis
-        - julia
+        - intel-oneapi-advisor
+        - intel-oneapi-vtune
         - darshan-util
         - linaro-forge
-        - ncl
+        - ncvis
+        - cudnn
+        - cuda
         - charliecloud
         - peak-memusage
+        - pcre
+        - miniconda3
+        - go
+        - rstudio
+        - idl
+        - matlab
+        - texlive
+        - gmt
+        - cray-libsci
+        - libtorch
+        - grads
+        - julia
+        - ncl
         - podman
         - apptainer
-        - miniconda3
-        - cmake
-        - pcre
         - r
         - miniconda
         cuda:
