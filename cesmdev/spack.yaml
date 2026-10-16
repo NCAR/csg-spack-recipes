@@ -2,7 +2,7 @@
 spack:
   config:
     install_tree:
-      root: '%INSTALLROOT%'
+      root: '%BASEROOT%/opt'
       padded_length: 128
     build_jobs: 4
     test_stage: '%TMPROOT%/$user/temp/spack/%DEPLOYMENT%/tests'

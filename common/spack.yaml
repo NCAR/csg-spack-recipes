@@ -2,7 +2,7 @@
 spack:
   config:
     install_tree:
-      root: '%INSTALLROOT%'
+      root: '%BASEROOT%/opt'
       projections:
         c: '{name}/{version}/{hash:4}'
         ^c: '{name}/{version}/{compiler.name}/{compiler.version}/{hash:4}'
