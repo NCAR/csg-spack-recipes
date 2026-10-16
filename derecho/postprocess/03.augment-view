@@ -48,13 +48,13 @@ ncar_utils[vncmgr]=vncmgr
 ncar_utils[esgfsearch]=cmipap-configuration
 ncar_utils[esgfdownload]=cmipap-configuration
 
-if [[ $NCAR_SPACK_HOST == casper ]]; then
+if [[ $SPACKLOT_CLUSTER == casper ]]; then
     ncar_utils[dask_resource_monitor]=negin513:ncar-dask-monitor
     ncar_utils[casper_resource_monitor]=negin513:ncar-dask-monitor
     ncar_utils[qvscode]=neumanbrett:qvscode
 fi
 
-if [[ $NCAR_SPACK_HOST != gust ]]; then
+if [[ $SPACKLOT_CLUSTER != gust ]]; then
     ncar_utils[gedit]=leap-container/$suse_major
     ncar_utils[gv]=leap-container/$suse_major
     ncar_utils[evince]=leap-container/$suse_major
@@ -82,8 +82,8 @@ my_user=$(whoami)
 
 cd $util_root
 
-if [[ $SPACK_ENV == $NCAR_SPACK_ENV_PUBLIC ]]; then
-    mkdir -p $NCAR_SPACK_ROOT_BASE/utils/bin
+if [[ $SPACK_ENV == $SPACKLOT_ENV_PUBLIC ]]; then
+    mkdir -p $SPACKLOT_ROOT_BASE/utils/bin
 
     for util in ${!ncar_utils[@]}; do
         repo_name=${ncar_utils[$util]#*:}
@@ -104,7 +104,7 @@ if [[ $SPACK_ENV == $NCAR_SPACK_ENV_PUBLIC ]]; then
             fi
         fi
 
-        if [[ ! -e $NCAR_SPACK_ROOT_BASE/utils/bin/$util ]]; then
+        if [[ ! -e $SPACKLOT_ROOT_BASE/utils/bin/$util ]]; then
             # First, let's make sure the repo is up to date (and submodules pulled)
             if [[ $my_user == $utils_owner ]] && [[ " $skip_update " != *" $repo_name "* ]] && [[ -d $util_root/$repo_name/.git ]]; then
                 cd $util_root/$repo_name
@@ -118,13 +118,13 @@ if [[ $SPACK_ENV == $NCAR_SPACK_ENV_PUBLIC ]]; then
 
             if [[ -e $util_root/$repo_name/default/bin/$util ]]; then
                 tsecho "    adding $GCOL$util$DCOL"
-                ln -s $util_root/$repo_name/default/bin/$util $NCAR_SPACK_ROOT_BASE/utils/bin/
+                ln -s $util_root/$repo_name/default/bin/$util $SPACKLOT_ROOT_BASE/utils/bin/
             elif [[ -e $util_root/$repo_name/bin/$util ]]; then
                 tsecho "    adding $GCOL$util$DCOL"
-                ln -s $util_root/$repo_name/bin/$util $NCAR_SPACK_ROOT_BASE/utils/bin/
+                ln -s $util_root/$repo_name/bin/$util $SPACKLOT_ROOT_BASE/utils/bin/
             elif [[ -e $util_root/$repo_name/$util ]]; then
                 tsecho "    adding $GCOL$util$DCOL"
-                ln -s $util_root/$repo_name/$util $NCAR_SPACK_ROOT_BASE/utils/bin/
+                ln -s $util_root/$repo_name/$util $SPACKLOT_ROOT_BASE/utils/bin/
             else
                 tsecho "Error: Expected binary not found ($util_root/$repo_name/bin/$util)!"
                 exit 1

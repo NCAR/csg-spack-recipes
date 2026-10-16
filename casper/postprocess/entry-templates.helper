@@ -11,11 +11,11 @@
 
 # This version of entry-templates should be run by the Casper cluster type, and so
 # we need to derive a corresponding casper-rocm cluser path to use
-rocm_path=${util_path/$NCAR_SPACK_HOST_VERSION/${NCAR_SPACK_HOST_VERSION}-rocm}
+rocm_path=${util_path/$SPACKLOT_CLUSTER_VERSION/${SPACKLOT_CLUSTER_VERSION}-rocm}
 
 # If there is no corresponding version, use the latest version
 if [[ ! -d $rocm_path ]]; then
-    rocm_path=$(ls -1d --color=never ${util_path/$NCAR_SPACK_HOST_VERSION/*-rocm} | tail -n1)
+    rocm_path=$(ls -1d --color=never ${util_path/$SPACKLOT_CLUSTER_VERSION/*-rocm} | tail -n1)
 fi
 
 if [[ ! -d $rocm_path ]]; then

@@ -26,7 +26,7 @@ whatis([[Short description : GCC toolchain including C++ standard library]])
 
 help([[GCC toolchain: Includes major components from GCC install for use
 with other compilers. This allows you to use newer components than provided
-by the system $NCAR_SPACK_CORE_GCC (e.g., newer C++ standards)]])
+by the system $SPACKLOT_CORE_GCC (e.g., newer C++ standards)]])
 
 -- Requires ncarcompilers to function (insert modifier flag)
 depends_on("ncarcompilers")
@@ -63,7 +63,7 @@ gcc_spack=$(spack find --format '{version} {prefix}' gcc)
 declare -A gcc_dirs
 
 while read gcc_version gcc_root; do
-    if [[ gcc@$gcc_version != $NCAR_SPACK_CORE_GCC ]]; then
+    if [[ gcc@$gcc_version != $SPACKLOT_CORE_GCC ]]; then
         gcc_dirs[$gcc_version]=$gcc_root
     fi
 done <<< "$gcc_spack"

@@ -27,18 +27,18 @@ fi
 ## CREATE INIT SCRIPTS
 #
 
-if [[ $NCAR_SPACK_ENV_TYPE == build ]]; then
+if [[ $SPACKLOT_ENV_TYPE == build ]]; then
     pkg_root=$SPACK_ENV/opt
     module_root=$SPACK_ENV/modules
     entry_path=$SPACK_ENV/entry
 else
-    pkg_root=$NCAR_SPACK_ROOT_PUBLIC/$NCAR_SPACK_HOST_VERSION/spack/opt/spack
-    module_root=$NCAR_SPACK_ROOT_PUBLIC/modules
-    entry_path=$NCAR_SPACK_ROOT_DEPLOYMENT/util
+    pkg_root=$SPACKLOT_ROOT_PUBLIC/$SPACKLOT_CLUSTER_VERSION/spack/opt/spack
+    module_root=$SPACKLOT_ROOT_PUBLIC/modules
+    entry_path=$SPACKLOT_ROOT_DEPLOYMENT/util
 fi
 
-if [[ ${NCAR_SPACK_LMOD_VERSION:-latest} != latest ]]; then
-    lmod_location=$(spack location -i lmod@$NCAR_SPACK_LMOD_VERSION 2> /dev/null || true)
+if [[ ${SPACKLOT_LMOD_VERSION:-latest} != latest ]]; then
+    lmod_location=$(spack location -i lmod@$SPACKLOT_LMOD_VERSION 2> /dev/null || true)
 else
     lmod_latest=$(spack find --format '{hash}' lmod 2> /dev/null | tail -n 1)
 
@@ -48,7 +48,7 @@ else
 fi
 
 if [[ -z $lmod_location ]]; then
-    tsecho "lmod (${NCAR_SPACK_LMOD_VERSION:-latest}) not installed; skipping module generation"
+    tsecho "lmod (${SPACKLOT_LMOD_VERSION:-latest}) not installed; skipping module generation"
 else
     mkdir -p $util_path
     tsecho "Generating localinit.sh and localinit.csh"

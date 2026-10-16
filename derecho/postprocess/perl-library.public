@@ -15,9 +15,9 @@
 
 perl_pkg_list="patchelf"
 perl_mod_list="Pod::Parser HTML::Entities XML::LibXML CPAN::Shell File::Slurp DateTime"
-perl_lib_root=$NCAR_SPACK_ROOT_BASE/perl
+perl_lib_root=$SPACKLOT_ROOT_BASE/perl
 
-if [[ $NCAR_SPACK_HOST == casper* ]]; then
+if [[ $SPACKLOT_CLUSTER == casper* ]]; then
     perl_pkg_list="$perl_pkg_list postgresql mysql"
     perl_mod_list="$perl_mod_list DBD::Pg DBD::mysql"
 fi

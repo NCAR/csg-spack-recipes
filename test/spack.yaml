@@ -28,10 +28,10 @@ spack:
     optional: true
   - name: cray
     path: %BASEROOT%/includes/cray.yaml
-    when: env.get("NCAR_SPACK_HOST") == "derecho" or env.get("NCAR_SPACK_HOST") == "gust"
+    when: env.get("SPACKLOT_CLUSTER") == "derecho" or env.get("SPACKLOT_CLUSTER") == "gust"
   - name: cuda
     path: %BASEROOT%/includes/cuda.yaml
-    when: env.get("NCAR_SPACK_GPU_TYPE") == "cuda"
+    when: env.get("SPACKLOT_GPU_TYPE") == "cuda"
   packages:
     adios2:
       prefer:

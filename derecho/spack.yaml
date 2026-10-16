@@ -28,19 +28,19 @@ spack:
     optional: true
   - name: cray
     path: %BASEROOT%/includes/cray.yaml
-    when: env.get("NCAR_SPACK_HOST") == "derecho" or env.get("NCAR_SPACK_HOST") == "gust"
+    when: env.get("SPACKLOT_CLUSTER") == "derecho" or env.get("SPACKLOT_CLUSTER") == "gust"
   - name: casper
     path: %BASEROOT%/includes/casper.yaml
-    when: env.get("NCAR_SPACK_HOST") == "casper"
+    when: env.get("SPACKLOT_CLUSTER") == "casper"
   - name: cuda
     path: %BASEROOT%/includes/cuda.yaml
-    when: env.get("NCAR_SPACK_GPU_TYPE") == "cuda"
+    when: env.get("SPACKLOT_GPU_TYPE") == "cuda"
   - name: cuda_casper
     path: %BASEROOT%/includes/cuda_casper.yaml
-    when: env.get("NCAR_SPACK_HOST") == "casper" and env.get("NCAR_SPACK_GPU_TYPE") == "cuda"
+    when: env.get("SPACKLOT_CLUSTER") == "casper" and env.get("SPACKLOT_GPU_TYPE") == "cuda"
   - name: rocm
     path: %BASEROOT%/includes/rocm.yaml
-    when: env.get("NCAR_SPACK_GPU_TYPE") == "rocm"
+    when: env.get("SPACKLOT_GPU_TYPE") == "rocm"
   packages:
     adios2:
       prefer:

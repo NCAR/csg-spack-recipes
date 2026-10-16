@@ -21,7 +21,7 @@
 declare -A wrapped_scripts
 wrapped_scripts["charliecloud"]=python
 
-if [[ $NCAR_SPACK_HOST == casper ]]; then
+if [[ $SPACKLOT_CLUSTER == casper ]]; then
     wrapped_scripts["dask_resource_monitor"]="py-numpy@1.25.2 py-pandas@2.1.4 py-tabulate py-python-dateutil py-pytz py-six"
     wrapped_scripts["casper_resource_monitor"]="py-numpy@1.25.2 py-pandas@2.1.4 py-tabulate py-python-dateutil py-pytz py-six"
     wrapped_scripts["paraview"]=python

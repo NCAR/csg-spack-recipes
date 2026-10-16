@@ -33,7 +33,7 @@ for module_type in ${!module_versions[@]}; do
     module_path=$MOD_DEPLOYMENT/Core/${module_type}-compile
     mkdir -p $module_path
     module_file=$module_path/${module_versions[$module_type]}.lua
-    sed "s|%DATE%|$(date)|g" $NCAR_SPACK_ENV_BUILD/templates/modules/$module_type.lua > $TMP_FILE
+    sed "s|%DATE%|$(date)|g" $SPACKLOT_ENV_BUILD/templates/modules/$module_type.lua > $TMP_FILE
     sed -i "s|%VERSION%|${module_versions[$module_type]}|g" $TMP_FILE
     mv $TMP_FILE $module_file
     hide_module $module_file

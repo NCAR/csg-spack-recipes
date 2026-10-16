@@ -77,7 +77,7 @@ setenv("PE_ENV", "${comp_pe[$mod_name]}")
 
 -- Set NCAR build environment variables
 local my_ncar_id    = "$mod_name-$mod_version"
-local my_ncar_env   = "$NCAR_SPACK_HOST-" .. my_ncar_id
+local my_ncar_env   = "$SPACKLOT_CLUSTER-" .. my_ncar_id
 
 setenv("NCAR_ID_COMPILER",          my_ncar_id)
 setenv("NCAR_BUILD_ENV_COMPILER",   my_ncar_env)
@@ -198,7 +198,7 @@ end
 
 -- Set NCAR build environment variables
 local my_ncar_id    = "$mod_name-$mod_version"
-local my_ncar_env   = "$NCAR_SPACK_HOST-$comp_name-$comp_version-" .. my_ncar_id
+local my_ncar_env   = "$SPACKLOT_CLUSTER-$comp_name-$comp_version-" .. my_ncar_id
 
 setenv("NCAR_ID_MPI",           my_ncar_id)
 setenv("NCAR_BUILD_ENV_MPI",    my_ncar_env)
@@ -469,7 +469,7 @@ tsecho "Checking for crayenv module definitions in spack.yaml"
 crayenv_lmod=$(spack config get modules | grep lmod:.*crayenv | awk '{print $2}')
 
 if [[ -n $crayenv_lmod ]]; then
-    if [[ ${NCAR_SPACK_ENV_TYPE:-build} == public ]] || [[ ! -e $crayenv_lmod ]]; then
+    if [[ ${SPACKLOT_ENV_TYPE:-build} == public ]] || [[ ! -e $crayenv_lmod ]]; then
         tsecho " >> Generating modules: $GCOL$crayenv_lmod$DCOL"
         spack module lmod -n crayenv refresh -y
     fi
@@ -478,8 +478,8 @@ fi
 tsecho "Copying core modules to $MOD_ROOT"
 
 # Get current core GCC major version for compat checks
-core_gcc_major=$(sed 's/.*@\([^.]*\).*/\1/' <<< $NCAR_SPACK_CORE_GCC)
-core_gcc_root=$(spack location -i $NCAR_SPACK_CORE_GCC)
+core_gcc_major=$(sed 's/.*@\([^.]*\).*/\1/' <<< $SPACKLOT_CORE_GCC)
+core_gcc_root=$(spack location -i $SPACKLOT_CORE_GCC)
 
 declare -A comp_pe
 comp_pe[cce]=CRAY
