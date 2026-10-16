@@ -46,8 +46,8 @@ See `deploy.cfg` for the GPG key flag needed when deploying as csgteam.
 
 ## Branches: gust as the test system for derecho
 
-Gust and derecho share one recipe, so a change tested on gust is the same change
-derecho receives.
+Gust and Derecho share one recipe, so a change tested on gust is the same change
+Derecho receives.
 
 - `main` is what production deployments are made from.
 - Make changes on a feature branch (e.g., `cpe-26.03`), check it out in
