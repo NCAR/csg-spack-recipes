@@ -63,14 +63,17 @@ with open(yaml_path, 'r') as yaml_file:
         data = all_data
 
 try:
-    for external in data["packages"][spec_name]["externals"]:
-        if external["spec"].startswith(comp_spec):
-            if "cce" in script_name:
-                external["extra_attributes"]["environment"] = mods
-            else:
-                external["extra_attributes"] = mods
+    externals = data["packages"][spec_name]["externals"]
 except KeyError:
     sys.exit(f"Error: external {spec_name} not found in {yaml_scope}.yaml")
+
+for external in externals:
+    if external["spec"].startswith(comp_spec):
+        if "cce" in script_name:
+            # Manually added externals have no extra_attributes section
+            external.setdefault("extra_attributes", CommentedMap())["environment"] = mods
+        else:
+            external["extra_attributes"] = mods
 
 # Write modified yaml to temporary file
 with open(yaml_path, 'w') as yaml_file:
