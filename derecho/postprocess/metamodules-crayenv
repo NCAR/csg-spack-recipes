@@ -54,12 +54,15 @@ for cpe_version in $(find /opt/cray/pe/cpe -mindepth 1 -maxdepth 1 -type d -exec
     done
 
     mm_file=$MOD_ROOT/environment/crayenv/$cpe_version.lua
-    sed "s|%MODPATH%|$cray_mpath|g" $mm_src > $TMP_FILE
-    sed -i "s|%VERSION%|$cpe_version|g" $TMP_FILE
-    sed -i "s|%DATE%|$(date)|g" $TMP_FILE
-    sed -i "s|%DEFMODS%|crayenv/${cpe_version}:$my_defmods|g" $TMP_FILE
-    sed -i "s|%TMPROOT%|$SPACKLOT_TMPROOT|g" $TMP_FILE
-    sed -i "s|%SPACKMODS%|$MOD_ROOT/crayenv/Core|g" $TMP_FILE
+    # One sed writing a new file (sed -i on GLADE Lustre resets files to 0600)
+    sed -e "s|%MODPATH%|$cray_mpath|g" \
+        -e "s|%VERSION%|$cpe_version|g" \
+        -e "s|%DATE%|$(date)|g" \
+        -e "s|%DEFMODS%|crayenv/${cpe_version}:$my_defmods|g" \
+        -e "s|%TMPROOT%|$SPACKLOT_TMPROOT|g" \
+        -e "s|%SPACKMODS%|$MOD_ROOT/crayenv/Core|g" \
+        $mm_src > $TMP_FILE
+    chmod 644 $TMP_FILE
     mv $TMP_FILE $mm_file
 
     if [[ $SPACK_ENV == $SPACKLOT_ENV_PUBLIC ]]; then
