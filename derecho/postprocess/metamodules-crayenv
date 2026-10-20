@@ -24,6 +24,11 @@
 # These are the modules we wish to be included in the defaults for the user
 cpe_defmods="craype cray-dsmml cray-libsci PrgEnv-cray cce cray-mpich cray-pmi"
 
+# CPE 25.09 and later no longer set a CCE default in their modulerc, so
+# get_package_version would silently fall back to an older release's CCE.
+# Map those releases to the CCE they ship with.
+declare -A cpe_cce=( [25.09]=20.0.0 [26.03]=21.0.0 )
+
 #
 ##  BEGIN METAMODULE GENERATION
 #
@@ -31,12 +36,21 @@ cpe_defmods="craype cray-dsmml cray-libsci PrgEnv-cray cce cray-mpich cray-pmi"
 mkdir -p $MOD_ROOT/environment/crayenv
 mm_src=$SPACKLOT_ENV_BUILD/templates/modules/crayenv.lua
 
+# The PALS install directory (e.g., 1.7) is not the module version (1.7.1)
+pals_module=$(ls /opt/cray/pals/lmod/modulefiles/core/cray-pals/ 2> /dev/null | sed 's/\.lua$//' | grep "^${pals_version}" | sort -V | tail -1)
+
 for cpe_version in $(find /opt/cray/pe/cpe -mindepth 1 -maxdepth 1 -type d -exec basename {} \;); do
     # Create list of default modules
-    my_defmods=libfabric/${ofi_version}:cray-pals/${pals_version}:craype-x86-milan:craype-network-ofi
+    my_defmods=libfabric/${ofi_version}:cray-pals/${pals_module:-$pals_version}:craype-x86-milan:craype-network-ofi
 
     for mod_name in $cpe_defmods; do
-        my_defmods=${mod_name}/$(get_package_version $cpe_version $mod_name):$my_defmods
+        if [[ $mod_name == cce ]] && [[ -n ${cpe_cce[$cpe_version]} ]]; then
+            mod_version=${cpe_cce[$cpe_version]}
+        else
+            mod_version=$(get_package_version $cpe_version $mod_name)
+        fi
+
+        my_defmods=${mod_name}/${mod_version}:$my_defmods
     done
 
     mm_file=$MOD_ROOT/environment/crayenv/$cpe_version.lua
