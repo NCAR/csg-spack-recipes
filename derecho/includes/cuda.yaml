@@ -54,7 +54,7 @@ packages:
     - +cuda
     prefer:
     - spec: ~cuda
-      when: '%gcc@15'
+      when: '%gcc@15:'
   ucx:
     variants:
     - +cuda
@@ -85,6 +85,6 @@ modules:
             NCAR_LDFLAGS_CUTENSOR_CUDA: '{prefix}/lib/" .. os.getenv("CUDA_MAJOR_VERSION") .."'
       defaults:
       - cuda@12.9.1
-      - cudnn@9.17.0.29-12
+      - cudnn@9.21.0.82-12
       include:
       - cuda %gcc@12.5.0

@@ -70,12 +70,12 @@ spack:
         when: '%gcc@12.5.0 ^udunits'
       - spec: ^openblas %gcc@12.5.0
         when: '%gcc@12.5.0 ^openblas'
-      - spec: ^hdf5 %gcc@15.2.0
-        when: '%gcc@15.2.0 ^hdf5'
-      - spec: ^udunits %gcc@15.2.0
-        when: '%gcc@15.2.0 ^udunits'
-      - spec: ^openblas %gcc@15.2.0
-        when: '%gcc@15.2.0 ^openblas'
+      - spec: ^hdf5 %gcc@16.2.0
+        when: '%gcc@16.2.0 ^hdf5'
+      - spec: ^udunits %gcc@16.2.0
+        when: '%gcc@16.2.0 ^udunits'
+      - spec: ^openblas %gcc@16.2.0
+        when: '%gcc@16.2.0 ^openblas'
     aocc:
       require:
       - +license-agreed
@@ -139,7 +139,7 @@ spack:
         when: +hdf5
       prefer:
       - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
-        when: '%gcc@15'
+        when: '%gcc@15:'
     darshan-util:
       variants:
       - +bzip2
@@ -308,7 +308,7 @@ spack:
       - +pmpi
       prefer:
       - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
-        when: '%gcc@15'
+        when: '%gcc@15:'
     grads:
       require:
       - +dap
@@ -335,7 +335,7 @@ spack:
       - +external-xdr
       prefer:
       - spec: cflags='-std=c90 -Wno-error=int-conversion'
-        when: '%gcc@15'
+        when: '%gcc@15:'
       - spec: cflags='-std=c90 -Wno-error=int-conversion'
         when: '%cce'
       - spec: cflags='-std=c90 -Wno-error=int-conversion'
@@ -555,7 +555,7 @@ spack:
       - +examples
       prefer:
       - spec: cflags='-std=c17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
-        when: '%gcc@15'
+        when: '%gcc@15:'
     parallelio:
       variants:
       - +ncint
@@ -649,7 +649,7 @@ spack:
       - +openmp
       prefer:
       - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
-        when: '%gcc@15'
+        when: '%gcc@15:'
     szip:
       prefer:
       - libszip
