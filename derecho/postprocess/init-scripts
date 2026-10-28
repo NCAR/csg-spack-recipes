@@ -8,7 +8,7 @@
 #       /etc/profile.d scripts.
 #
 #   Author:         Brian Vanderwende
-#   Last Revised:   17:21, 11 Mar 2026
+#   Last Revised:   15:08, 28 Oct 2026
 #
 
 #
@@ -28,7 +28,7 @@ fi
 #
 
 if [[ $SPACKLOT_ENV_TYPE == build ]]; then
-    pkg_root=$SPACK_ENV/opt
+    pkg_root=$SPACK_ENV/apps
     module_root=$SPACK_ENV/modules
     entry_path=$SPACK_ENV/entry
 else
