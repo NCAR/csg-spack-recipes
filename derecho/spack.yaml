@@ -64,18 +64,18 @@ spack:
       - x86_64_v3
       prefer:
       - +pic
-      - spec: ^hdf5 %gcc@12.5.0
+      - spec: "^[when='%gcc@12.5.0'] hdf5 %gcc@12.5.0"
         when: '%gcc@12.5.0 ^hdf5'
-      - spec: ^udunits %gcc@12.5.0
+      - spec: "^[when='%gcc@12.5.0'] udunits %gcc@12.5.0"
         when: '%gcc@12.5.0 ^udunits'
-      - spec: ^openblas %gcc@12.5.0
+      - spec: "^[when='%gcc@12.5.0'] openblas %gcc@12.5.0"
         when: '%gcc@12.5.0 ^openblas'
-      - spec: ^hdf5 %gcc@16.2.0
-        when: '%gcc@16.2.0 ^hdf5'
-      - spec: ^udunits %gcc@16.2.0
-        when: '%gcc@16.2.0 ^udunits'
-      - spec: ^openblas %gcc@16.2.0
-        when: '%gcc@16.2.0 ^openblas'
+      - spec: "^[when='%gcc@14.4.0'] hdf5 %gcc@14.4.0"
+        when: '%gcc@14.4.0 ^hdf5'
+      - spec: "^[when='%gcc@14.4.0'] udunits %gcc@14.4.0"
+        when: '%gcc@14.4.0 ^udunits'
+      - spec: "^[when='%gcc@14.4.0'] openblas %gcc@14.4.0"
+        when: '%gcc@14.4.0 ^openblas'
     aocc:
       require:
       - +license-agreed
@@ -138,8 +138,14 @@ spack:
       - spec: ^hdf5+mpi
         when: +hdf5
       prefer:
+      # darshan 3.4.7's configure (Autoconf 2.73) adds -std=gnu23 for C23-capable compilers, and
+      # darshan-core.c calls functions declared as f() with arguments (an error in C23).
       - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
-        when: '%gcc@15:'
+        when: '%gcc@14:'
+      - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
+        when: '%oneapi'
+      - spec: cflags='-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=int-conversion'
+        when: '%cce'
     darshan-util:
       variants:
       - +bzip2
@@ -435,7 +441,7 @@ spack:
       - +series_analysis
     miniforge3:
       externals:
-      - spec: miniforge3@25.11
+      - spec: miniforge3@26.9.4
         prefix: /glade/u/apps/opt/miniforge/default
       buildable: false
     mpich:
@@ -1115,7 +1121,8 @@ spack:
           parallelio~mpi: parallelio-serial/{version}
           intel-oneapi-advisor: intel-advisor/{version}
           intel-oneapi-compilers@2024: intel-oneapi/{version}
-          intel-oneapi-compilers@2025: intel/{version}
+          # 2025 and later (26.10 has 2026.2.0) are named intel/<ver>
+          "intel-oneapi-compilers@2025:": intel/{version}
           intel-oneapi-inspector: intel-inspector/{version}
           intel-oneapi-mpi: intel-mpi/{version}
           intel-oneapi-mkl: mkl/{version}

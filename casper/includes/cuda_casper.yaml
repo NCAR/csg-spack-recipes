@@ -7,3 +7,28 @@ packages:
     require:
     - spec: cuda_arch=60,70,80,89,90
       when: ^cuda
+  # UCC collectives for openmpi, CUDA stack only (casper-rocm shares casper.yaml and keeps
+  # fabrics=cma,ucx, as in 25.10-rocm). UCC is built in but off by default (coll_ucc_enable=0).
+  openmpi:
+    require:
+    - fabrics=cma,ucx,ucc
+  # A package require replaces the all: one above, so cuda_arch is repeated. sm_90 needs the
+  # ucc package -gencode= fix (known issue ucc-190-nvls-gencode-long-flag).
+  ucc:
+    require:
+    - spec: +cuda +nccl cuda_arch=60,70,80,89,90
+modules:
+  default:
+    lmod:
+      # openmpi (fabrics=...,ucc) autoloads ucc; keep ucc from also autoloading nccl (and cuda,
+      # which openmpi loads itself) so nccl does not join the default module list. ucc finds
+      # libnccl through its RPATH, so the nccl module is not needed at run time.
+      ucc:
+        autoload: none
+      openmpi:
+        environment:
+          set:
+            # ucx 1.22's GPUDirect Async module prints `UCX ERROR cuDeviceGetCount` on every
+            # rank on nodes without a GPU; disabling it leaves cuda/gdrcopy/ib transports
+            # (known issue ucx-122-cudevicegetcount-error-cpu-nodes; same as the npl envs)
+            UCX_MODULES: ^gda

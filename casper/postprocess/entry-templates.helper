@@ -15,12 +15,20 @@ rocm_path=${util_path/$SPACKLOT_CLUSTER_VERSION/${SPACKLOT_CLUSTER_VERSION}-rocm
 
 # If there is no corresponding version, use the latest version
 if [[ ! -d $rocm_path ]]; then
-    rocm_path=$(ls -1d --color=never ${util_path/$SPACKLOT_CLUSTER_VERSION/*-rocm} | tail -n1)
+    rocm_path=$(ls -1d --color=never ${util_path/$SPACKLOT_CLUSTER_VERSION/*-rocm} 2> /dev/null | tail -n1)
 fi
 
+# Without a casper-rocm cluster, production must still fail: skipping the entry scripts there
+# would point every Casper user at the cuda-only init. A non-production (e.g. casper-only test)
+# deploy skips the entry scripts instead, so init-scripts still writes this cluster's own
+# localinit.sh/.csh (it checks create_entries).
 if [[ ! -d $rocm_path ]]; then
-    tsecho "Error: Cannot generate entry templates as no valid casper-rocm cluster can be found"
-    exit 1
+    if [[ $SPACKLOT_DEPLOYMENT_TYPE == production ]]; then
+        tsecho "Error: Cannot generate entry templates as no valid casper-rocm cluster can be found"
+        exit 1
+    fi
+    tsecho "Warning: no valid casper-rocm cluster found; skipping entry templates (${SPACKLOT_DEPLOYMENT_TYPE:-unknown} deploy)"
+    create_entries=false
 fi
 
 function generate_bourne_entry {
