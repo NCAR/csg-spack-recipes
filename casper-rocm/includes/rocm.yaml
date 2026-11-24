@@ -47,6 +47,10 @@ packages:
   osu-micro-benchmarks:
     variants:
     - +rocm
+    require:
+    # RCCL benchmarks (osu_xccl_*) against the rccl@6.4.3 external, like +xccl/NCCL on Casper CUDA.
+    # A preference was not enough: the solver picked ~xccl in the first 26.10-rocm build.
+    - +xccl
   rocblas:
     prefer:
     - +tensile
@@ -77,6 +81,26 @@ modules:
           set:
             HSA_XNACK: '1'
             NCAR_INC_HIPRAND2: '{prefix.include}/hiprand'
+            # ROCm/HIP variables that 25.10-rocm users got from the openmpi/ucx modules through
+            # hip's setup_dependent_run_environment, which the 26.10 hip package dropped (known
+            # issue hip-no-dependent-run-env-rocm-vars). Values match 25.10. The two HIPCC_*
+            # lines are set, not appended: modules.yaml append_path would join with ':'.
+            ROCM_PATH: '{prefix}'
+            HIPIFY_CLANG_PATH: '{prefix}'
+            HIP_PLATFORM: amd
+            HIP_COMPILER: clang
+            HIP_CLANG_PATH: '{prefix}/llvm/bin'
+            HSA_PATH: '{prefix}'
+            ROCMINFO_PATH: '{prefix}'
+            DEVICE_LIB_PATH: '{prefix}/amdgcn/bitcode'
+            HIP_DEVICE_LIB_PATH: '{prefix}/amdgcn/bitcode'
+            LLVM_PATH: '{prefix}/llvm'
+            COMGR_PATH: '{prefix}'
+            HIPCC_COMPILE_FLAGS_APPEND: '--rocm-path={prefix} -isystem {prefix}/include'
+            HIPCC_LINK_FLAGS_APPEND: '--rocm-path={prefix}'
+            HCC_AMDGPU_TARGET: gfx942
+          prepend_path:
+            LD_LIBRARY_PATH: '{prefix}/lib'
           append_path:
             CMAKE_PREFIX_PATH: '{prefix}/llvm'
             LD_LIBRARY_PATH: '{prefix}/llvm/lib'
