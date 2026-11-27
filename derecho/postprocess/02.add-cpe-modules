@@ -42,7 +42,8 @@ core="  craype/2.7.36
 # We need to specify cpe version manually for anything here that is not given
 # as a "default" in /opt/cray/pe/cpe/*/modulerc files
 cdep="  cray-libsci/26.03.0
-        cray-mpich/9.1.0 default"
+        cray-mpich/8.1.32 default variants=debug
+        cray-mpich/9.1.0"
 
 # Override auto-detection of component versions
 cti_explicit=2.18.3     # Latest version has GLIBCXX symbols not supported by Forge 25.1

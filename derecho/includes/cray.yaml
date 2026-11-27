@@ -29,7 +29,7 @@ packages:
     - spec: cray-mpich@9.1.0 +cuda cuda_arch=80 +wrappers %intel-oneapi-compilers@2026.2.0 ^libfabric@2.3.1
       prefix: /opt/cray/pe/mpich/9.1.0/ofi/intel/2022.1
     - spec: cray-mpich@8.1.32 +cuda cuda_arch=80 +wrappers %cce@21.0.0 ^libfabric@2.3.1
-      prefix: /opt/cray/pe/mpich/8.1.32/ofi/cray/20.0
+      prefix: /opt/cray/pe/mpich/8.1.32/ofi/cray/17.0
     - spec: cray-mpich@8.1.32 +cuda cuda_arch=80 +wrappers %gcc@14.4.0 ^libfabric@2.3.1
       prefix: /opt/cray/pe/mpich/8.1.32/ofi/gnu/12.3
     - spec: cray-mpich@8.1.32 +cuda cuda_arch=80 +wrappers %nvhpc@26.9 ^libfabric@2.3.1
@@ -40,6 +40,12 @@ packages:
   glx:
     require:
     - mesa
+  # cuda.yaml's kokkos require replaces the all: cuda_arch one, so repeat it (requires merge
+  # across includes, as for openmpi below).
+  kokkos:
+    require:
+    - spec: cuda_arch=80
+      when: +cuda
   libcxi:
     variants:
     - +cuda
