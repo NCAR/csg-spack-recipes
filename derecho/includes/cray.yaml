@@ -51,7 +51,7 @@ packages:
     - +cuda
   libfabric:
     variants:
-    - fabrics=sockets,tcp,udp,cxi,rxm,rxd,mrail,shm,lnx
+    - fabrics=sockets,tcp,udp,cxi,rxm,rxd,mrail,shm,lnx,xpmem
   mpi:
     prefer:
     - cray-mpich
@@ -77,8 +77,23 @@ packages:
     require:
     - spec: cuda_arch=80
       when: +cuda
-    - fabrics=cma,ofi
-    - spec: '^libfabric@2: fabrics=cxi,lnx,mrail,rxd,rxm,shm,sockets,tcp,udp'
+    # ucc: GPU collectives through UCC -> NCCL -> aws-ofi-nccl, switched on for GPU nodes only by
+    # the module (ncar_wrapper_mpi.lua). libfabric 2.5.x: 2.6.0 drops FI_MSG from lnx, so the OFI
+    # MTL refuses it; 2.5.1 carries the cxi AMO patch (MPI_Put segfault). Tested in
+    # spackplan phases B1/C (jobs 8345965, 8347449).
+    - fabrics=cma,ofi,ucc
+    - spec: '^libfabric@2.5.1 fabrics=cxi,lnx,mrail,rxd,rxm,shm,sockets,tcp,udp,xpmem'
+  # A package require replaces the all: one, so cuda_arch is repeated.
+  ucc:
+    require:
+    - spec: +cuda +nccl cuda_arch=80
+  # Cray's xpmem (libxpmem in /opt/xpmem, kernel module from the OS). Labelled 2.7.0~kernel-module:
+  # the package's older versions conflict with ~kernel-module or need +kernel-module %gcc.
+  xpmem:
+    externals:
+    - spec: xpmem@2.7.0~kernel-module
+      prefix: /opt/xpmem
+    buildable: false
 modules:
   crayenv:
     roots:
@@ -206,6 +221,20 @@ modules:
         environment:
           set:
             NCAR_BUILD_ENV_MPI: derecho-{compiler.name}-{compiler.version}-{name}-{version}
+      # Plugin for NCAR's NCCL on Slingshot (cxi). No autoloads: it would pull in the gcc openmpi
+      # it was built with. The Derecho openmpi module loads it on GPU nodes.
+      aws-ofi-nccl:
+        autoload: none
+        # The plugin needs libfabric >= 2.5 symbols (FABRIC_1.9); a cray-mpich process loads Cray's
+        # libfabric 2.3.1 and NCCL then aborts (known issue aws-ofi-nccl-module-libfabric-ldpath).
+        conflict:
+        - cray-mpich
+        environment:
+          set:
+            NCCL_NET: AWS Libfabric
+            NCCL_NET_GDR_LEVEL: PHB
+          prepend_path:
+            LD_LIBRARY_PATH: '{prefix}/lib'
       nvhpc:
         environment:
           set:
@@ -218,5 +247,17 @@ modules:
           set:
             FI_CXI_DEFAULT_CQ_SIZE: '131072'
             FI_CXI_OFLOW_BUF_SIZE: '12582912'
+            FI_CXI_RX_MATCH_MODE: hybrid
+            # lnx (cxi between nodes, shm within) through the OFI MTL. The old FI_PROVIDER value
+            # cxi+shm:lnx without the MTL settings made pml cm fail and Open MPI fall back to TCP
+            # (known issue openmpi-ofi-provider-env-tcp-fallback). Node-type settings (CPU: xpmem;
+            # GPU: UCC/NCCL) are in the ncar_wrapper_mpi.lua footer.
             FI_LNX_PROV_LINKS: cxi+shm
-            FI_PROVIDER: cxi+shm:lnx
+            FI_PROVIDER: lnx,cxi,shm
+            OMPI_MCA_btl_tcp_if_include: hsn0
+            OMPI_MCA_mtl_ofi_av: table
+            OMPI_MCA_mtl_ofi_provider_include: lnx
+      # openmpi (fabrics=...,ucc) autoloads ucc; keep ucc from also autoloading nccl/cuda/ucx
+      # (as on Casper). ucc finds libnccl through its RPATH.
+      ucc:
+        autoload: none
