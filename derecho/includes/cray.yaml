@@ -83,6 +83,15 @@ packages:
     # spackplan phases B1/C (jobs 8345965, 8347449).
     - fabrics=cma,ofi,ucc
     - spec: '^libfabric@2.5.1 fabrics=cxi,lnx,mrail,rxd,rxm,shm,sockets,tcp,udp,xpmem'
+  # Built against Cray's libfabric 2.3.1 (external) so the plugin only needs symbols both
+  # libfabrics have (<= FABRIC_1.8): at run time it uses whichever libfabric.so.1 the MPI already
+  # loaded (cray-mpich: Cray 2.3.1; openmpi: 2.5.1). Built on 2.5.1 it needed FABRIC_1.9 and failed
+  # under cray-mpich. Unpinned, reuse picked a cached libfabric 2.3.0. fabrics:= (exact) matches
+  # only the Cray external; fabrics= means "at least these", which a source build with the
+  # stack-wide fabric list (incl. xpmem) also satisfied, and Spack built that instead.
+  aws-ofi-nccl:
+    require:
+    - spec: '^libfabric@2.3.1 ~cuda ~uring fabrics:=cxi,lnx,shm,tcp,udp'
   # A package require replaces the all: one, so cuda_arch is repeated.
   ucc:
     require:
@@ -225,13 +234,17 @@ modules:
       # it was built with. The Derecho openmpi module loads it on GPU nodes.
       aws-ofi-nccl:
         autoload: none
-        # The plugin needs libfabric >= 2.5 symbols (FABRIC_1.9); a cray-mpich process loads Cray's
-        # libfabric 2.3.1 and NCCL then aborts (known issue aws-ofi-nccl-module-libfabric-ldpath).
-        conflict:
-        - cray-mpich
+        # No NCCL_NET (the package sets "AWS Libfabric"): NCCL still picks up libnccl-net.so from
+        # LD_LIBRARY_PATH and uses it when it initializes, and falls back to its own transport when
+        # it can't. In a cray-mpich process the plugin can't (needs libfabric >= 2.5's FABRIC_1.9;
+        # Cray's 2.3.1 is loaded), and a forced NCCL_NET would abort. A conflict with cray-mpich
+        # instead broke `module load openmpi` from the default (cray-mpich) environment on GPU
+        # nodes. Known issue aws-ofi-nccl-module-libfabric-ldpath.
+        filter:
+          exclude_env_vars:
+          - NCCL_NET
         environment:
           set:
-            NCCL_NET: AWS Libfabric
             NCCL_NET_GDR_LEVEL: PHB
           prepend_path:
             LD_LIBRARY_PATH: '{prefix}/lib'
