@@ -31,6 +31,8 @@ local viewpath      = pathJoin(basepath, "view")
 -- System specific settings
 setenv("NCAR_ENV_VERSION",  "%VERSION%")
 setenv("NCAR_HOST",         "%HOST%")
+-- (spacklot use_modules checks HPC_SYSTEM against the stack it switches to)
+setenv("HPC_SYSTEM",        "%HOST%")
 setenv("QSCACHE_SERVER",    "%HOST%")
 
 -- Spack settings

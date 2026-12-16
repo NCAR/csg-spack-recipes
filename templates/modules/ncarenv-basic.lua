@@ -20,6 +20,8 @@ add_property("lmod","sticky")
 -- System specific settings
 setenv("NCAR_ENV_VERSION",  "%VERSION%")
 setenv("NCAR_HOST",         "%HOST%")
+-- (spacklot use_modules checks HPC_SYSTEM against the stack it switches to)
+setenv("HPC_SYSTEM",        "%HOST%")
 
 -- Loading this module unlocks the NCAR Spack module tree
 append_path("MODULEPATH", "%MODPATH%")
