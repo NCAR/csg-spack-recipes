@@ -32,3 +32,7 @@ modules:
             # rank on nodes without a GPU; disabling it leaves cuda/gdrcopy/ib transports
             # (known issue ucx-122-cudevicegetcount-error-cpu-nodes; same as the npl envs)
             UCX_MODULES: ^gda
+            # The mlx5 data ports are RoCE with /32 addresses, which UCX's default "route" check
+            # rejects, so ucx 1.22 sends inter-node traffic over mgt (not allowed). "all" skips
+            # the check; rc_mlx5 then works (known issue ucx-122-internode-tcp-mgt-casper-gpu)
+            UCX_IB_ROCE_REACHABILITY_MODE: all
