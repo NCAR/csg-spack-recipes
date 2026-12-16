@@ -131,8 +131,9 @@ fi
 
 sed -i '/--.*Lmod hierarchy/Q; /pend_path[ ("]*MODULEPATH/d' $1
 cat >> $1 << EOF
--- Use separate libfabric module now
-depends_on("libfabric")
+-- Use separate libfabric module now; versioned (Cray's, from cpe.helper) so an already-loaded
+-- Spack libfabric (openmpi's) is swapped out instead of satisfying the dependency
+depends_on("libfabric/$ofi_version")
 
 -- Find custom moduleroots
 local mroot_vars = os.getenv("__NCAR_VARS_MODULEROOT")

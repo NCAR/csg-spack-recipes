@@ -49,12 +49,18 @@ See `deploy.cfg` for the GPG key flag needed when deploying as csgteam.
 Gust and derecho share one recipe, so a change tested on gust is the same change
 derecho receives.
 
-- `main` is what production deployments are made from.
-- Make changes on a feature branch (e.g., `cpe-26.03`), check it out in
+- `main` is what production deployments are made from once a stack version is
+  settled.
+- While a new stack version is being built and tested, work on a branch named for
+  that version (e.g., `26.10`, matching `SPACKLOT_CLUSTER_VERSION`), and check it
+  out in `clusters/ncar` for test and production deploys of that version
+  (including `common`). Merge it into `main` when the version is released.
+- Make other changes on a feature branch (e.g., `cpe-26.03`), check it out in
   `clusters/ncar`, and deploy it on gust.
-- Once validated, merge the branch into `main` and deploy or update derecho.
-- Commit derecho hotfixes to `main`, then merge `main` into open feature
-  branches.
+- Once validated, merge the branch into `main` (or the open version branch) and
+  deploy or update derecho.
+- Commit derecho hotfixes to `main`, then merge `main` into open feature and
+  version branches.
 
 Keep gust-only settings to genuine hardware or site differences, using the
 existing `host=gust` filters in `packages.cfg`/`constraints.cfg` and
